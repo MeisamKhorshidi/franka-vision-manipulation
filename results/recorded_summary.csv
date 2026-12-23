@@ -1,0 +1,4 @@
+case,estimator,approach,recorded_success,initial_localization_error_mm,final_localization_error_mm,final_goal_distance_mm,perceived_final_goal_distance_mm,max_lift_mm,duration_s,last_phase,final_left_force_N,final_right_force_N,final_table_force_N,failure
+known_position,known position,scripted direct,True,nan,nan,2.323010509957452,nan,136.80053479461546,21.60399999999835,final_hold,0.0,0.0,0.9810000000000001,
+bbox_direct,bbox,direct,False,17.951978528156406,5.3135888992428795,155.32229063369576,160.53084537444704,0.0,1.949999999999896,approach,0.0,4.2365843848485785,5.152330198598887,Unexpected finger contact during approach.
+top_mean_staged,top_mean,staged,True,3.1522827395349706,5.904518093879697,2.823172254107124,4.944935761723136,102.08115767088944,23.205999999997463,final_hold,0.0,0.0,0.9810000000000001,
