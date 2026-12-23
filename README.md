@@ -6,13 +6,13 @@ The motivating failure is a direct approach to a biased cube-center estimate: th
 
 ![Recorded successful pick-and-place episode, replayed at twice real-time speed](results/replay.gif)
 
-*Visualization of saved lab configurations, rendered in the reconstructed scene. The animation is a replay, not a new trial.*
+*Visualization of recorded simulation configurations, rendered in the reconstructed scene. The animation is a replay, not a new trial.*
 
 ## Pipeline
 
 1. **Observation:** Render 640 × 480 RGB and axial depth from a fixed external camera. Backproject valid pixels using the camera intrinsics, convert into the world frame, crop the workspace and segment orange points within the cube-height band.
 2. **Localization:** Compare a robust percentile bounding box (1st/99th percentiles for XY, 98th-percentile height minus half the cube size for Z) with the top-surface mean (2 mm band below the 98th-percentile height, mean XY and median Z minus half the cube size). Both assume a known 50 mm cube and approximately horizontal upper face.
-3. **Cartesian planning:** Generate approximately 2 mm-spaced straight-line pose waypoints. Use damped least-squares Jacobian IK, warm-started from the previous solution, with fixed initial TCP orientation and arm joint-limit clipping. IK uses a separate simulation data object, so planning does not advance the physical simulation.
+3. **Cartesian planning:** Generate approximately 2 mm-spaced straight-line pose waypoints. Use damped least-squares Jacobian IK, warm-started from the previous solution, with fixed initial TCP orientation and arm joint-limit clipping. IK uses a separate simulation data object, so planning does not advance the physics simulation.
 4. **Motion:** Interpolate between joint waypoints with quintic timing. The MuJoCo arm and gripper position actuators advance the dynamic simulation. An open gripper approaches the estimated center directly, or first moves above the cube and then descends vertically.
 5. **Grasp and lift:** Close the gripper, require bilateral finger contact, and reverse the descent/approach path. Guard against sustained loss of finger contact and unexpected table support during transport.
 6. **Placement:** Compute the cube-to-TCP translation offset from the initial visual estimate and settled gripper pose. With approximately fixed TCP orientation, command the placement goal minus this offset. Lower until table support is detected, then release and retreat.
@@ -22,9 +22,9 @@ The controller receives the image-derived target rather than the cube's true cen
 
 ![Six stages from the original successful episode](results/stages.png)
 
-## Original lab recordings
+## Baseline simulation experiments
 
-These three saved runs establish the progression from a known-position scripted reference to camera-guided manipulation. Metrics below are recomputed from the original recorded data. Success and stop reason are retained from each original run's saved outcome; the recording does not contain every original check (e.g. final velocity), so the offline benchmark does not pretend to re-run the dynamics or re-establish all original success criteria.
+These three saved runs establish the progression from a known-position scripted reference to camera-guided manipulation. Metrics below are recomputed from the original recorded data. Success and stop reason are retained from each original run's saved outcome; the recording does not contain every original check (e.g. final velocity), so the offline benchmark does not re-run the dynamics or re-establish all original success criteria.
 
 | Original run | Initial localization error (mm) | Max lift (mm) | Final XY distance to goal (mm) | Recorded outcome |
 | --- | ---: | ---: | ---: | --- |
@@ -44,7 +44,7 @@ The recorded revisions changed both localization and approach/transport geometry
 
 ## Live controlled comparison
 
-A separate experiment runs fresh RGB-D capture and physical simulation for each of four combinations: two center estimators × two approach strategies. These four runs use the same initial cube XY = (0.540, -0.035) m, same goal = (0.550, 0.120, 0.375) m, same orientation and gripper/placement logic, and the same camera and model. Both approaches use a shared 80 mm nominal transport clearance. The staged method adds a separate pre-grasp waypoint 80 mm above the estimated cube top and a 2 s vertical descent; the direct method omits that waypoint. Lift reverses the corresponding approach/descent reference. Consequently lift heights and total time are not held equal across approach variants.
+A separate experiment runs fresh RGB-D capture and physics simulation for each of four combinations: two center estimators × two approach strategies. These four runs use the same initial cube XY = (0.540, -0.035) m, same goal = (0.550, 0.120, 0.375) m, same orientation and gripper/placement logic, and the same camera and model. Both approaches use a shared 80 mm nominal transport clearance. The staged method adds a separate pre-grasp waypoint 80 mm above the estimated cube top and a 2 s vertical descent; the direct method omits that waypoint. Lift reverses the corresponding approach/descent reference. Consequently lift heights and total time are not held equal across approach variants.
 
 | Estimator | Approach | Initial error (mm) | Max lift (mm) | Final XY distance (mm) | Outcome |
 | --- | --- | ---: | ---: | ---: | --- |
@@ -106,10 +106,10 @@ The live and replay commands require MuJoCo graphics support and may download th
 
 ## Data and structure
 
-The three files in `data/` are unmodified recordings from the lab manipulation experiments:
-- `known_position.npz`: Lesson 06, originally `franka_pick_place.npz`.
-- `bbox_direct.npz`: Lesson 07, originally `franka_vision_pick_place.npz`.
-- `top_mean_staged.npz`: Lesson 07, originally `franka_vision_pick_place_topmean.npz`.
+The three files in `data/` are unmodified recordings from the manipulation simulation experiments:
+- `known_position.npz`: Known-position pick-and-place baseline.
+- `bbox_direct.npz`: Bounding-box localization with direct approach.
+- `top_mean_staged.npz`: Top-surface localization with staged approach.
 
 The logs include simulation time, phase, generalized configuration, TCP position, gripper opening and contact force. The generalized state in these recordings has 16 coordinates (seven arm joints, two gripper joints, and the cube free joint with three translation and four quaternion coordinates). The vision recordings additionally include initial/final estimated and actual cube centers and goal coordinates.
 

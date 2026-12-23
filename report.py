@@ -33,7 +33,7 @@ def plot_recorded(out,rows,trials):
         ax.set_xticks(range(3),names,fontsize=9)
         ax.set_ylim(0,ax.get_ylim()[1]*1.22)
         ax.grid(axis="y",alpha=.2)
-    fig.suptitle("Original lab recordings | Scripted reference, stopped attempt, successful revision",fontsize=14,weight="bold")
+    fig.suptitle("Baseline simulation experiments | Scripted reference, stopped attempt, successful revision",fontsize=14,weight="bold")
     fig.supxlabel("The failed attempt stopped before grasping; its final-goal distance is not a successful placement measurement.",fontsize=9)
     save(fig,out/"recorded_comparison.png")
 

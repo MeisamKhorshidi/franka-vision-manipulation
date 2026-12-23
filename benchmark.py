@@ -1,4 +1,4 @@
-"""Recompute results from the three unmodified original lab recordings.
+"""Recompute results from the three unmodified recorded simulation experiments.
 
 No renderer, model download, or physics replay is required for this benchmark.
 """
